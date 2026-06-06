@@ -2,47 +2,51 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Item;
+use App\Http\Controllers\Api\BaseController;
+use App\Http\Requests\StoreItemRequest;
+use App\Http\Requests\UpdateItemRequest;
 
-class ItemController extends Controller
+class ItemController extends BaseController
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        $items = Item::all();
+        return $this->success($items);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(StoreItemRequest $request)
     {
-        //
+        $item = Item::create($request->validated());
+        return $this->success($item, 'Item created successfully', 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function show($id)
     {
-        //
+        $item = Item::find($id);
+        if (!$item) {
+            return $this->error('Item not found', [], 404);
+        }
+        return $this->success($item);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(UpdateItemRequest $request, $id)
     {
-        //
+        $item = Item::find($id);
+        if (!$item) {
+            return $this->error('Item not found', [], 404);
+        }
+        $item->update($request->validated());
+        return $this->success($item, 'Item updated successfully');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy($id)
     {
-        //
+        $item = Item::find($id);
+        if (!$item) {
+            return $this->error('Item not found', [], 404);
+        }
+        $item->delete();
+        return $this->success(null, 'Item deleted successfully', 204);
     }
 }
