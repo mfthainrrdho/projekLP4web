@@ -1,18 +1,16 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use Illuminate\Http\Request;
+use App\Http\Controllers\ItemController;
+use App\Http\Controllers\CategoryController;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::prefix('v1')->group(function () {
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
 
-Route::middleware('auth:sanctum')->group(function () {
-    Route::apiResource('categories', \App\Http\Controllers\CategoryController::class);
-    Route::apiResource('items', \App\Http\Controllers\ItemController::class);
-    Route::delete('/categories/{category}', [\App\Http\Controllers\CategoryController::class, 'destroy'])
-        ->middleware('role:admin');
-    Route::delete('/items/{item}', [\App\Http\Controllers\ItemController::class, 'destroy'])
-        ->middleware('role:admin');
-
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::apiResource('items', ItemController::class);
+        Route::apiResource('categories', CategoryController::class);
+    });
 });

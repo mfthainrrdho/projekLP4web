@@ -3,55 +3,68 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Http\Controllers\Api\BaseController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 
-class AuthController extends Controller
+class AuthController extends BaseController
 {
     public function register(Request $request)
     {
-        $request->validate([
+        // Validasi
+        $validator = validator($request->all(), [
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|unique:users',
-            'password' => ['required', 'confirmed', Password::defaults()],
+            'password' => 'required|string|min:8|confirmed',
         ]);
 
+        if ($validator->fails()) {
+            return $this->error('Validation error', $validator->errors(), 422);
+        }
+
+        // Buat user
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => 'user', // default role
         ]);
 
+        // Buat token
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        return response()->json([
-            'message' => 'User registered successfully',
+        // Return response
+        return $this->success([
             'user' => $user,
             'token' => $token,
-        ], 201);
+        ], 'User registered successfully', 201);
     }
 
     public function login(Request $request)
     {
-        $request->validate([
+        // Validasi
+        $validator = validator($request->all(), [
             'email' => 'required|email',
             'password' => 'required',
         ]);
 
+        if ($validator->fails()) {
+            return $this->error('Validation error', $validator->errors(), 422);
+        }
+
+        // Cek credentials
         $user = User::where('email', $request->email)->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
-            return response()->json(['message' => 'Invalid credentials'], 401);
+            return $this->error('Invalid credentials', [], 401);
         }
 
+        // Buat token
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        return response()->json([
-            'message' => 'Login successful',
+        // Return response
+        return $this->success([
             'user' => $user,
             'token' => $token,
-        ]);
+        ], 'Login successful', 200);
     }
 }
